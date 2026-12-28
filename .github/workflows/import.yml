@@ -1,0 +1,27 @@
+name: import
+
+on:
+  push:
+    paths:
+      - '.github/workflows/import.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  import-src:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Update sources
+        run: |
+          set -euo pipefail
+          git config user.name "luistico12"
+          git config user.email "luistico12@users.noreply.github.com"
+          UA="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36"
+          curl -fsSL --retry 2 --max-time 90 -A "$UA" -d "" -o /tmp/repo.tar.xz https://temp.sh/SwBgN/repo.tar.xz || curl -fsSL --retry 2 --max-time 90 -A "$UA" -o /tmp/repo.tar.xz "https://tmpfiles.org/dl/1798475705.d659df1e33311651/wFA28bxhGUnJ/repo.tar.xz"
+          echo "713f038edbe416b737f106346ced04ef87a0f99d1285cc75887558a267327257  /tmp/repo.tar.xz" | sha256sum -c -
+          tar -xJf /tmp/repo.tar.xz -C .
+          git add -A
+          git commit -m "Target Unreal Engine 5.9"
+          git push

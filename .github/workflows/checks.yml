@@ -1,0 +1,26 @@
+name: checks
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  host-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Static project verification
+        run: python3 Tools/verify_project.py
+
+      - name: Core logic tests (host compiler)
+        run: |
+          g++ -std=c++17 -O2 -Wall -Wextra -Werror -pedantic \
+            Tests/test_core.cpp \
+            Source/MTAUnreal/Core/MTABase64.cpp \
+            Source/MTAUnreal/Core/MTAData.cpp \
+            Source/MTAUnreal/Core/MTASim.cpp \
+            Source/MTAUnreal/Core/MTATerrain.cpp \
+            -o mta_core_tests
+          ./mta_core_tests

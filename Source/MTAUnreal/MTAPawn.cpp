@@ -3,6 +3,8 @@
 #include "MTAAsteroid.h"
 #include "MTAVisuals.h"
 #include "MTAAudio.h"
+#include "Math/Quat.h"
+#include "Math/RotationMatrix.h"
 #include "Camera/CameraComponent.h"
 #include "Components/SpotLightComponent.h"
 #include "Components/PointLightComponent.h"

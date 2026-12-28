@@ -1,5 +1,8 @@
 #include "MTASpaceBackdrop.h"
 #include "MTAVisuals.h"
+#include "Math/RandomStream.h"
+#include "Math/RotationMatrix.h"
+#include "Math/Transform.h"
 #include "Components/DirectionalLightComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/StaticMeshComponent.h"

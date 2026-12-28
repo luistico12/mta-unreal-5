@@ -1,6 +1,7 @@
 #include "MTAStation.h"
 #include "MTAVisuals.h"
 #include "MTAUnreal.h"
+#include "Math/RotationMatrix.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/SceneComponent.h"
 #include "Materials/MaterialInstanceDynamic.h"

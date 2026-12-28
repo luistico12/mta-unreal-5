@@ -1,5 +1,6 @@
 #include "MTAStationInterior.h"
 #include "MTAVisuals.h"
+#include "Math/RotationMatrix.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/SceneComponent.h"
 #include "Components/TextRenderComponent.h"

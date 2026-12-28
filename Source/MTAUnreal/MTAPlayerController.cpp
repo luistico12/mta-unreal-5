@@ -3,6 +3,7 @@
 #include "MTATypes.h"
 #include "Engine/World.h"
 #include "InputCoreTypes.h"
+#include "Templates/Casts.h"
 
 AMTAPlayerController::AMTAPlayerController()
 {

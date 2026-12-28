@@ -2,6 +2,8 @@
 #include "MTAUnreal.h"
 #include "MTAVisuals.h"
 #include "ProceduralMeshComponent.h"
+#include "Math/RandomStream.h"
+#include "Math/RotationMatrix.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/PointLightComponent.h"
 #include "Components/SceneComponent.h"

@@ -11,7 +11,7 @@ Laufzeit vollständig in C++ erzeugt.
 ## Voraussetzungen
 
 - Unreal Engine **5.9** (Windows, macOS oder Linux)
-- C++-Toolchain: Visual Studio 2022 ab 17.14 (empfohlen: Visual Studio 2026) mit „Desktop development with C++“, Xcode 26.1 oder neuer bzw. Clang 20
+- C++-Toolchain: Visual Studio 2022 ab 17.14 (empfohlen: Visual Studio 2026) mit „Desktop development with C++“, Xcode 26.1.1 oder neuer bzw. unter Linux Clang 20.1.8
 - Das Plugin `ProceduralMeshComponent` (liegt bei UE bei und ist in `MTAUnreal.uproject` aktiviert)
 
 Die Target-Dateien sind auf UE 5.9 eingestellt (`EngineAssociation: 5.9`, `BuildSettingsVersion.V8`,

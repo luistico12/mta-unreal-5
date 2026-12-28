@@ -199,10 +199,15 @@ UE59_REQUIRED_INCLUDES = {
         "Types/SlateEnums.h",
     ],
     "Source/MTAUnreal/UI/MTAGameUI.h": ["UObject/WeakObjectPtrTemplates.h"],
-    "Source/MTAUnreal/MTAPlayerController.cpp": ["InputCoreTypes.h"],
+    "Source/MTAUnreal/MTAPlayerController.cpp": ["InputCoreTypes.h", "Templates/Casts.h"],
     "Source/MTAUnreal/MTAAudio.h": ["UObject/ObjectPtr.h"],
+    "Source/MTAUnreal/MTAAsteroid.cpp": ["Math/RandomStream.h", "Math/RotationMatrix.h"],
+    "Source/MTAUnreal/MTASpaceBackdrop.cpp": ["Math/RandomStream.h", "Math/RotationMatrix.h", "Math/Transform.h"],
+    "Source/MTAUnreal/MTAPawn.cpp": ["Math/Quat.h", "Math/RotationMatrix.h"],
+    "Source/MTAUnreal/MTAStation.cpp": ["Math/RotationMatrix.h"],
+    "Source/MTAUnreal/MTAStationInterior.cpp": ["Math/RotationMatrix.h"],
     "Source/MTAUnreal/MTAStorage.cpp": ["Misc/DateTime.h"],
-    "Source/MTAUnreal/MTAVisuals.cpp": ["UObject/UObjectGlobals.h"],
+    "Source/MTAUnreal/MTAVisuals.cpp": ["UObject/UObjectGlobals.h", "Math/Transform.h"],
 }
 
 

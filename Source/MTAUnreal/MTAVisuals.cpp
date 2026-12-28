@@ -1,5 +1,6 @@
 #include "MTAVisuals.h"
 #include "MTAUnreal.h"
+#include "Math/Transform.h"
 #include "Engine/StaticMesh.h"
 #include "Materials/MaterialInterface.h"
 #include "Materials/MaterialInstanceDynamic.h"

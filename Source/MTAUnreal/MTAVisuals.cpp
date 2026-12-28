@@ -6,6 +6,7 @@
 #include "Components/StaticMeshComponent.h"
 #include "Components/TextRenderComponent.h"
 #include "GameFramework/Actor.h"
+#include "UObject/UObjectGlobals.h"
 
 namespace MTAVisuals
 {

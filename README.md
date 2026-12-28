@@ -1,4 +1,4 @@
-# Mine the Asteroids – Unreal Engine 5 Port
+# Mine the Asteroids – Unreal Engine 5.9 Port
 
 Unreal-Engine-5-Neufassung des Browser-Spiels **Mine the Asteroids** von LMC Studio
 (Original: [luistico12/mine-the-asteroids](https://github.com/luistico12/mine-the-asteroids)).
@@ -10,13 +10,17 @@ Laufzeit vollständig in C++ erzeugt.
 
 ## Voraussetzungen
 
-- Unreal Engine **5.4** oder neuer (Windows, macOS oder Linux)
-- C++-Toolchain (Visual Studio 2022 mit „Desktop development with C++“, Xcode oder Clang)
+- Unreal Engine **5.9** (Windows, macOS oder Linux)
+- C++-Toolchain: Visual Studio 2022 ab 17.14 (empfohlen: Visual Studio 2026) mit „Desktop development with C++“, Xcode 26.1 oder neuer bzw. Clang 20
 - Das Plugin `ProceduralMeshComponent` (liegt bei UE bei und ist in `MTAUnreal.uproject` aktiviert)
+
+Die Target-Dateien sind auf UE 5.9 eingestellt (`EngineAssociation: 5.9`, `BuildSettingsVersion.V8`,
+`EngineIncludeOrderVersion.Unreal5_9`). Die verwendeten Engine-APIs (Slate, `ProceduralMeshComponent`,
+`USoundWaveProcedural`, JSON, Datei-E/A, Eingabe) wurden gegen die UE-5.9-Dokumentation geprüft.
 
 ## Starten
 
-1. `MTAUnreal.uproject` mit Unreal Engine 5.4 öffnen (Rechtsklick → *Switch Unreal Engine version* falls nötig).
+1. `MTAUnreal.uproject` mit Unreal Engine 5.9 öffnen (Rechtsklick → *Switch Unreal Engine version* falls nötig).
 2. Auf Nachfrage das Modul `MTAUnreal` kompilieren lassen (erscheint bei C++-Projekten ohne Binaries automatisch).
 3. Im Editor **Play** drücken (PIE) oder über *Platforms → Windows/macOS/Linux* ein Standalone-Build starten.
 
@@ -73,7 +77,7 @@ gesetzt. Der GameMode spawnt die Welt, den Spieler und die komplette Slate-Oberf
 ## Projektstruktur
 
 ```
-MTAUnreal.uproject          Projektdatei (UE 5.4, Plugin ProceduralMeshComponent)
+MTAUnreal.uproject          Projektdatei (UE 5.9, BuildSettings V8, Include-Order Unreal5_9, ProceduralMeshComponent)
 Config/                     Engine-, Spiel- und Input-Konfiguration (ohne Input-Assets)
 Source/
   MTAUnreal.Target.cs       Game-Target
@@ -98,7 +102,7 @@ Source/
     MTAStorage.h/.cpp       JSON-Speicherstände und Einstellungen
     MTAAudio.h/.cpp         Prozedurale PCM-Soundeffekte (USoundWaveProcedural)
     UI/MTAGameUI.h/.cpp     Slate-HUD, Toasts, alle Overlays
-Tests/test_core.cpp         Host-Tests der Kernlogik (1953 Prüfungen)
+Tests/test_core.cpp         Host-Tests der Kernlogik (1971 Prüfungen)
 Tools/verify_project.py     Statische Projektprüfung (ohne Unreal)
 Docs/ARCHITECTURE.md        Aufbau, Zustandsautomat, Speicherformat
 .github/workflows/checks.yml Host-Prüfungen in CI
@@ -126,7 +130,7 @@ nicht enthalten, weil dafür eine Engine-Installation nötig wäre.
 ## Bekannte Einschränkungen
 
 - Die UE-Schicht wurde ohne Engine-Toolchain geschrieben und nur statisch geprüft; der erste
-  echte Compile-/Laufdurchlauf muss in UE 5.4 erfolgen.
+  echte Compile-/Laufdurchlauf muss in UE 5.9 erfolgen.
 - Die Oberfläche nutzt die Unreal-Standardschriften (das Original nutzte Baloo 2 und Nunito).
 - Die 3D-Modelle sind aus Engine-BasicShapes zusammengesetzt (das Original nutzte detaillierte
   Prozedural-Meshes, Three.js-Shader und eine Erdtextur).

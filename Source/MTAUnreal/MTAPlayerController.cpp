@@ -2,6 +2,7 @@
 #include "MTAGameMode.h"
 #include "MTATypes.h"
 #include "Engine/World.h"
+#include "InputCoreTypes.h"
 
 AMTAPlayerController::AMTAPlayerController()
 {

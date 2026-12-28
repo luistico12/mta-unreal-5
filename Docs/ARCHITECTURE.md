@@ -1,5 +1,9 @@
 # Architektur
 
+Ziel-Engine: **Unreal Engine 5.9** (`BuildSettingsVersion.V8`, `EngineIncludeOrderVersion.Unreal5_9`).
+Die Engine-Schicht nutzt bewusst nur stabile C++-APIs und kommt ohne Blueprints, UMG-Assets oder
+Level-Dateien aus.
+
 ## Schichten
 
 1. **`Source/MTAUnreal/Core/`** – reines C++17 ohne Unreal-Header und in SI-Einheiten

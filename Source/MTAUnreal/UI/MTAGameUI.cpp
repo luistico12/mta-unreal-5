@@ -6,6 +6,14 @@
 #include "Core/MTAData.h"
 #include "Core/MTASim.h"
 #include "Engine/GameViewportClient.h"
+#include "Brushes/SlateColorBrush.h"
+#include "Fonts/SlateFontInfo.h"
+#include "Input/Reply.h"
+#include "Layout/Margin.h"
+#include "Layout/Visibility.h"
+#include "Styling/CoreStyle.h"
+#include "Styling/SlateColor.h"
+#include "Types/SlateEnums.h"
 #include "Widgets/SOverlay.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/Layout/SBox.h"
@@ -14,8 +22,6 @@
 #include "Widgets/Layout/SScrollBox.h"
 #include "Widgets/Text/STextBlock.h"
 #include "Widgets/Input/SButton.h"
-#include "Styling/CoreStyle.h"
-#include "Brushes/SlateColorBrush.h"
 
 namespace
 {

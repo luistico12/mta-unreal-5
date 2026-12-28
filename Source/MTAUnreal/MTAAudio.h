@@ -3,7 +3,9 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "UObject/ObjectPtr.h"
 
+class UObject;
 class USoundWaveProcedural;
 
 namespace MTAAudio

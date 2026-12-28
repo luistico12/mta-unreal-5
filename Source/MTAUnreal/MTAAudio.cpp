@@ -1,6 +1,7 @@
 #include "MTAAudio.h"
 #include "Sound/SoundWaveProcedural.h"
 #include "Kismet/GameplayStatics.h"
+#include "UObject/UObjectGlobals.h"
 
 namespace MTAAudio
 {

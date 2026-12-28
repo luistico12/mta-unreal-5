@@ -1,6 +1,6 @@
 {
 	"FileVersion": 3,
-	"EngineAssociation": "5.4",
+	"EngineAssociation": "5.9",
 	"Category": "Games",
 	"Description": "Mine the Asteroids - Unreal Engine 5 port of the browser game by LMC Studio",
 	"Modules": [

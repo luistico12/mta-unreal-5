@@ -90,6 +90,8 @@ def check_uproject() -> None:
         return
     if proj.get("FileVersion") != 3:
         err("uproject FileVersion must be 3")
+    if proj.get("EngineAssociation") != "5.9":
+        err('uproject EngineAssociation must be "5.9"')
     modules = proj.get("Modules", [])
     names = [m.get("Name") for m in modules]
     if "MTAUnreal" not in names:
@@ -176,12 +178,51 @@ def check_config() -> None:
     for dep in ('"Core"', '"CoreUObject"', '"Engine"', '"Slate"', '"SlateCore"', '"ProceduralMeshComponent"', '"Json"'):
         if dep not in build_cs:
             err(f"MTAUnreal.Build.cs does not list dependency {dep}")
+    for rel in ("Source/MTAUnreal.Target.cs", "Source/MTAUnrealEditor.Target.cs"):
+        target_cs = (ROOT / rel).read_text(encoding="utf-8") if (ROOT / rel).exists() else ""
+        for needle in ("BuildSettingsVersion.V8", "EngineIncludeOrderVersion.Unreal5_9"):
+            if needle not in target_cs:
+                err(f"{rel} does not contain '{needle}'")
+
+
+# Headers that UE 5.9's include order (Unreal5_9) needs explicitly instead of
+# relying on transitive engine includes.
+UE59_REQUIRED_INCLUDES = {
+    "Source/MTAUnreal/UI/MTAGameUI.cpp": [
+        "Brushes/SlateColorBrush.h",
+        "Fonts/SlateFontInfo.h",
+        "Input/Reply.h",
+        "Layout/Margin.h",
+        "Layout/Visibility.h",
+        "Styling/CoreStyle.h",
+        "Styling/SlateColor.h",
+        "Types/SlateEnums.h",
+    ],
+    "Source/MTAUnreal/UI/MTAGameUI.h": ["UObject/WeakObjectPtrTemplates.h"],
+    "Source/MTAUnreal/MTAPlayerController.cpp": ["InputCoreTypes.h"],
+    "Source/MTAUnreal/MTAAudio.h": ["UObject/ObjectPtr.h"],
+    "Source/MTAUnreal/MTAStorage.cpp": ["Misc/DateTime.h"],
+    "Source/MTAUnreal/MTAVisuals.cpp": ["UObject/UObjectGlobals.h"],
+}
+
+
+def check_ue59_includes() -> None:
+    for rel, includes in UE59_REQUIRED_INCLUDES.items():
+        path = ROOT / rel
+        if not path.exists():
+            err(f"{rel} is missing")
+            continue
+        text = path.read_text(encoding="utf-8")
+        for inc in includes:
+            if f'#include "{inc}"' not in text:
+                err(f"{rel} must include '{inc}' for UE 5.9 include order")
 
 
 def main() -> int:
     check_uproject()
     check_sources()
     check_config()
+    check_ue59_includes()
     if ERRORS:
         print(f"verify_project: {len(ERRORS)} problem(s)")
         for e in ERRORS:

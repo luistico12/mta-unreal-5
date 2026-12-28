@@ -30,7 +30,7 @@ jobs:
           git commit -m "import: fetched"
           git push
           tar -xJf /tmp/repo.tar.xz -C .
-          rm -f .github/workflows/bootstrap.yml .github/workflows/bootstrap-check.yml .github/workflows/import.yml _bootstrap_ok.txt _bootstrap_status.txt _import_log.txt
+          rm -f .github/workflows/checks.yml _bootstrap_ok.txt _bootstrap_status.txt _import_log.txt
           git add -A
           git commit -m "Add Unreal Engine 5 port sources, tests and docs"
           git push

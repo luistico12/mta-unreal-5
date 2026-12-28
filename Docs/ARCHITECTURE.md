@@ -53,15 +53,26 @@
   "version": 1,
   "slot": 1,
   "savedAt": 1790000000,
-  "state": { "credits": 0, "upgrades": [ ... 45 Werte ... ], "cargo": [ ... 10 ... ],
-             "shipCargo": [ ... 10 ... ], "stats": { ... }, "progress": 0.0,
-             "restDays": 0, "asteroidLevel": 0, "toolIndex": 0, "custom": null },
-  "terrain": "v1:<base64>"
+  "credits": 0,
+  "asteroidLevel": 0,
+  "progress": 0.0,
+  "restDays": 0,
+  "tool": 0,
+  "upgrades": [ ... 45 Werte ... ],
+  "cargo": [ ... 10 Werte ... ],
+  "shipCargo": [ ... 10 Werte ... ],
+  "stats": { "playtime": 0.0, "sold": 0.0, "mined": 0.0, "dug": 0.0,
+             "shipDug": 0.0, "lostCargo": 0.0, "deaths": 0, "earned": 0.0 },
+  "custom": null,
+  "terrain": "v2:<seed-hex>:<adern-base64>:<vertices-base64>"
 }
 ```
 
-- `terrain` ist das sparsame Format aus `mta::Terrain::Serialize()`: nur abgebaute Vertices
-  (Index + Höhendelta in cm) werden base64-kodiert gespeichert.
+- `terrain` ist das eigenständige Format aus `mta::Terrain::Serialize()`: Asteroiden-Seed
+  (8 Hex-Zeichen), je Erzader der verbleibende Bruchteil (16 Bit) und die abgebauten
+  Vertices (Index + Höhendelta in cm), jeweils base64-kodiert. `Restore` setzt das Terrain
+  zuerst mit dem gespeicherten Seed zurück und stellt danach Adernstand und Höhen wieder
+  her; so bleibt die Erzader-Geometrie auch nach einem Neustart erhalten.
 - `mta_settings.json` enthält Grafik-, Audio- und Steuerungseinstellungen sowie den letzten
   Spielstand-Slot.
 - Beim Laden werden Zustand und Einstellungen über `SanitizedState`/`SanitizedSettings`

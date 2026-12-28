@@ -1284,8 +1284,8 @@ TSharedRef<SWidget> FMTAGameUI::MakeUpgradeRow(int32 UpgradeIndex)
 		return SNew(SSpacer);
 	}
 	const bool bLocked = !R.bUnlocked;
-	FString NameLine = R.Name;
-	if (R.Max > 1)
+	FString NameLine = bLocked ? FString(TEXT("???")) : R.Name;
+	if (!bLocked && R.Max > 1)
 	{
 		NameLine += FString::Printf(TEXT("  (Stufe %d/%d)"), R.Level, R.Max);
 	}

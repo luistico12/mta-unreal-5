@@ -701,7 +701,22 @@ std::string Terrain::Serialize() const
         Bytes.push_back(uint8_t(U & 0xFF));
         Bytes.push_back(uint8_t((U >> 8) & 0xFF));
     }
-    return "v1:" + Base64Encode(Bytes);
+    std::vector<uint8_t> VeinBytes;
+    VeinBytes.reserve(VeinList.size() * 2);
+    for (const FVein& Vein : VeinList)
+    {
+        const double Frac = Vein.Total > 1e-9 ? Clamp(Vein.Remaining / Vein.Total, 0.0, 1.0) : 0.0;
+        const uint16_t Q = uint16_t(std::lround(Frac * 65535.0));
+        VeinBytes.push_back(uint8_t(Q & 0xFF));
+        VeinBytes.push_back(uint8_t((Q >> 8) & 0xFF));
+    }
+    static const char Hex[] = "0123456789abcdef";
+    std::string SeedText;
+    for (int Shift = 28; Shift >= 0; Shift -= 4)
+    {
+        SeedText.push_back(Hex[(CurrentSeed >> Shift) & 0xFu]);
+    }
+    return "v2:" + SeedText + ":" + Base64Encode(VeinBytes) + ":" + Base64Encode(Bytes);
 }
 
 bool Terrain::Restore(const std::string& Data)
@@ -711,12 +726,64 @@ bool Terrain::Restore(const std::string& Data)
         Reset(CurrentSeed);
         return false;
     };
-    if (Data.rfind("v1:", 0) != 0)
+    if (Data.rfind("v2:", 0) != 0)
     {
         return Fail();
     }
+    const size_t P1 = Data.find(':', 3);
+    if (P1 == std::string::npos)
+    {
+        return Fail();
+    }
+    const size_t P2 = Data.find(':', P1 + 1);
+    if (P2 == std::string::npos)
+    {
+        return Fail();
+    }
+    const std::string SeedText = Data.substr(3, P1 - 3);
+    if (SeedText.size() != 8)
+    {
+        return Fail();
+    }
+    uint32_t Seed = 0;
+    for (char C : SeedText)
+    {
+        Seed <<= 4;
+        if (C >= '0' && C <= '9')
+        {
+            Seed |= uint32_t(C - '0');
+        }
+        else if (C >= 'a' && C <= 'f')
+        {
+            Seed |= uint32_t(C - 'a' + 10);
+        }
+        else
+        {
+            return Fail();
+        }
+    }
+    if (Seed == 0)
+    {
+        return Fail();
+    }
+
+    std::vector<uint8_t> VeinBytes;
+    if (!Base64Decode(Data.substr(P1 + 1, P2 - P1 - 1), VeinBytes))
+    {
+        return Fail();
+    }
+    size_t ExpectedVeins = 0;
+    for (const FOreGen& Gen : OreGen)
+    {
+        ExpectedVeins += size_t(Gen.Count);
+    }
+    if (VeinBytes.size() != ExpectedVeins * 2)
+    {
+        return Fail();
+    }
+
     std::vector<uint8_t> Bytes;
-    if (!Base64Decode(Data.substr(3), Bytes))
+    if (!Base64Decode(Data.substr(P2 + 1), Bytes))
     {
         return Fail();
     }
@@ -740,6 +807,13 @@ bool Terrain::Restore(const std::string& Data)
         }
         const double MinDelta = AstCoreRadius - BaseRadii[Index];
         Parsed[Index] = std::min(0.0, std::max(MinDelta, Delta));
+    }
+
+    Reset(Seed);
+    for (size_t I = 0; I < VeinList.size() && I < ExpectedVeins; ++I)
+    {
+        const uint16_t Q = uint16_t(VeinBytes[I * 2]) | (uint16_t(VeinBytes[I * 2 + 1]) << 8);
+        VeinList[I].Remaining = VeinList[I].Total * (double(Q) / 65535.0);
     }
     Deltas.swap(Parsed);
     RecomputeDugVolume();

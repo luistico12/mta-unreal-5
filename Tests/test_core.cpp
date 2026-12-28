@@ -776,25 +776,79 @@ static void TestTerrain()
     CHECK(Near.Distance > 0.0);
     CHECK(Near.RemainingFrac >= 0.0 && Near.RemainingFrac <= 1.0);
 
-    // Save / restore round trip.
+    // Save / restore round trip (shape, seed and ore state).
     const double DugBefore = T.DugVolume();
     const double PoleBefore = T.SurfaceRadius(Pole);
+    const uint32_t SeedBefore = T.Seed();
     const std::string Saved = T.Serialize();
-    CHECK(Saved.rfind("v1:", 0) == 0);
+    CHECK(Saved.rfind("v2:", 0) == 0);
     CHECK(Saved.size() > 3);
     Terrain T2;
     T2.Reset(999u);
     CHECK(T2.Restore(Saved));
+    CHECK(T2.Seed() == SeedBefore);
+    CHECK(T2.Veins().size() == T.Veins().size());
     // Terrain heights are saved to the centimetre, so allow a tiny rounding difference.
     CHECK_NEAR(T2.DugVolume(), DugBefore, std::max(0.1, DugBefore * 1e-4));
     CHECK_NEAR(T2.SurfaceRadius(Pole), PoleBefore, 0.011);
     CHECK(T2.Serialize() == Saved);
     CHECK(!T2.Restore("kaputt"));
     CHECK_NEAR(T2.DugVolume(), 0.0, 1e-9); // failed restore starts fresh
+    CHECK(T2.Seed() == SeedBefore);
     CHECK(!T2.Restore("v1:AAAA"));
     CHECK_NEAR(T2.DugVolume(), 0.0, 1e-9);
-    CHECK(T2.Restore("v1:"));
+    CHECK(!T2.Restore("v2:00000000:AAAA:"));
     CHECK_NEAR(T2.DugVolume(), 0.0, 1e-9);
+    CHECK(!T2.Restore(Saved.substr(0, Saved.size() - 4)));
+    CHECK_NEAR(T2.DugVolume(), 0.0, 1e-9);
+    CHECK(T2.Seed() == SeedBefore);
+
+    // A partially mined vein keeps its remaining ore, and the saved asteroid
+    // seed also survives a restore into a terrain with a different seed.
+    {
+        Terrain Dug;
+        Dug.Reset(Terrain::SeedForLevel(2));
+        size_t Target = 0;
+        for (size_t I = 0; I < Dug.Veins().size(); ++I)
+        {
+            if (Dug.Veins()[I].Radius > 2.0 && Dug.Veins()[I].Depth > 2.5)
+            {
+                Target = I;
+                break;
+            }
+        }
+        const FVein V0 = Dug.Veins()[Target];
+        const Vec3 Surface = Vec3(V0.Dir * Dug.SurfaceRadius(V0.Dir));
+        const double DigRadius = std::max(0.6, V0.Radius * 0.5);
+        const double DigDepth = std::max(0.2, V0.Depth - V0.Radius * 0.9);
+        bool bExtracted = false;
+        for (int Try = 0; Try < 12; ++Try)
+        {
+            const FDigResult R = Dug.Dig(Surface, DigRadius, DigDepth);
+            if (R.OreM3[V0.Item] > 0.0)
+            {
+                bExtracted = true;
+                break;
+            }
+        }
+        CHECK(bExtracted);
+        const FVein Partial = Dug.Veins()[Target];
+        CHECK(Partial.Remaining > 0.0);
+        CHECK(Partial.Remaining < Partial.Total - 1e-6);
+        const std::string SavedDug = Dug.Serialize();
+        Terrain Fresh;
+        Fresh.Reset(999u);
+        CHECK(Fresh.Restore(SavedDug));
+        CHECK(Fresh.Seed() == Terrain::SeedForLevel(2));
+        CHECK(Fresh.Veins().size() == Dug.Veins().size());
+        CHECK(Fresh.Veins()[Target].Item == Partial.Item);
+        CHECK_NEAR(Fresh.Veins()[Target].Total, Partial.Total, 1e-6);
+        // The remaining fraction is stored with 16 bits of precision.
+        CHECK_NEAR(Fresh.Veins()[Target].Remaining, Partial.Remaining, Partial.Total / 65535.0 + 1e-6);
+        CHECK(Fresh.Veins()[Target].Remaining < Fresh.Veins()[Target].Total - 1e-6);
+        CHECK_NEAR(Fresh.DugVolume(), Dug.DugVolume(), std::max(0.1, Dug.DugVolume() * 1e-4));
+        CHECK(Fresh.Serialize() == SavedDug);
+    }
 
     // Different asteroid levels get different vein layouts.
     Terrain A;

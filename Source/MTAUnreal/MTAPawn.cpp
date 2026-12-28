@@ -511,8 +511,9 @@ void AMTAPawn::TickInterior(float Dt, const FMTAPlayerInput& In, const mta::FSet
 	const float Sens = 0.0022f * float(Settings.Sensitivity);
 	InteriorYaw += In.LookX * Sens;
 	InteriorPitch = FMath::Clamp(InteriorPitch - In.LookY * Sens, -1.25f, 1.25f);
-	const float YawR = FMath::DegreesToRadians(InteriorYaw);
-	const float PitchR = FMath::DegreesToRadians(InteriorPitch);
+	// InteriorYaw/InteriorPitch are already stored in radians.
+	const float YawR = InteriorYaw;
+	const float PitchR = InteriorPitch;
 	const FVector Fwd(FMath::Sin(YawR) * FMath::Cos(PitchR), FMath::Cos(YawR) * FMath::Cos(PitchR), FMath::Sin(PitchR));
 	const FVector Right(FMath::Cos(YawR), -FMath::Sin(YawR), 0.f);
 	FVector Wish = FVector(Fwd.X, Fwd.Y, 0.f) * In.Forward + Right * In.Strafe;

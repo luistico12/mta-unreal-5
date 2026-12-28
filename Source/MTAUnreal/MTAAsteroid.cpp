@@ -288,9 +288,10 @@ void AMTAAsteroid::RefreshChunk(int32 Face, int32 Cx, int32 Cy, bool bCreate)
 	const FVector P01 = Verts[0 * G + 1];
 	const FVector P11 = Verts[1 * G + 1];
 	const FVector Center = (P00 + P10 + P01 + P11) * 0.25;
-	// Unreal front faces are counter-clockwise. Flip the base triangulation
-	// when the computed normal points toward the asteroid centre.
-	const bool bFlip = FVector::DotProduct(FVector::CrossProduct(P10 - P00, P11 - P00), Center) < 0.0;
+	// Unreal front faces are clockwise: the triangle cross product must point
+	// toward the asteroid centre (against the outward normal). Flip the base
+	// triangulation when its cross product points outward.
+	const bool bFlip = FVector::DotProduct(FVector::CrossProduct(P10 - P00, P11 - P00), Center) > 0.0;
 
 	TArray<int32> Tris;
 	Tris.Reserve(N * N * 6);

@@ -1063,7 +1063,9 @@ void AMTAGameMode::GetVisibleUpgradeIndices(mta::EUpgradeCategory Category, TArr
 	const auto& Defs = mta::Upgrades();
 	for (int32 I = 0; I < int32(Defs.size()); ++I)
 	{
-		if (Defs[I].Category == Category && mta::IsVisible(Defs[I], State))
+		// Like the original station list, show every module of the category;
+		// locked entries are rendered as "???" with their requirement.
+		if (Defs[I].Category == Category)
 		{
 			Out.Add(I);
 		}
@@ -1086,17 +1088,6 @@ bool AMTAGameMode::GetUpgradeRow(int32 UpgradeIndex, FUpgradeRowView& Out) const
 	Out.bVisible = mta::IsVisible(Def, State);
 	Out.bUnlocked = mta::IsUnlocked(Def, State);
 	Out.bMaxed = Out.Level >= Out.Max;
-	if (Out.bMaxed || !Out.bUnlocked)
-	{
-		Out.ButtonText = Out.bMaxed ? TEXT("MAX") : TEXT("GESPERRT");
-		return true;
-	}
-	Out.NowText = U8(mta::UpgradeNowText(Def, Out.Level));
-	Out.NextText = U8(mta::UpgradeNextText(Def, Out.Level));
-	const double Cost = mta::UpgradeCost(Def, Out.Level);
-	Out.bAffordable = State.Credits >= Cost;
-	Out.CostText = FString::Printf(TEXT("%s cr"), *MTAFmt::Int(Cost));
-	Out.ButtonText = Out.bAffordable ? TEXT("KAUFEN") : TEXT("ZU TEUER");
 	if (!Out.bUnlocked)
 	{
 		if (Def.bHasReq)
@@ -1117,6 +1108,17 @@ bool AMTAGameMode::GetUpgradeRow(int32 UpgradeIndex, FUpgradeRowView& Out) const
 			Out.Requirement = FString::Printf(TEXT("%s muss gekauft sein"), UTF8_TO_TCHAR(mta::Tools()[Def.ReqTool].Name));
 		}
 	}
+	if (Out.bMaxed || !Out.bUnlocked)
+	{
+		Out.ButtonText = Out.bMaxed ? TEXT("MAX") : TEXT("GESPERRT");
+		return true;
+	}
+	Out.NowText = U8(mta::UpgradeNowText(Def, Out.Level));
+	Out.NextText = U8(mta::UpgradeNextText(Def, Out.Level));
+	const double Cost = mta::UpgradeCost(Def, Out.Level);
+	Out.bAffordable = State.Credits >= Cost;
+	Out.CostText = FString::Printf(TEXT("%s cr"), *MTAFmt::Int(Cost));
+	Out.ButtonText = Out.bAffordable ? TEXT("KAUFEN") : TEXT("ZU TEUER");
 	return true;
 }
 

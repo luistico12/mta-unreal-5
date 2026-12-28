@@ -137,7 +137,10 @@ public:
     double RemainingFraction() const { return InitialDiggable > 1.0 ? Clamp(Dug / InitialDiggable, 0.0, 1.0) : 0.0; }
 
     // --- Save / restore ------------------------------------------------------
-    // Sparse format: "v1:" + base64( [uint32 little-endian vertex index, int16 cm] ... ).
+    // Self-contained format:
+    // "v2:" + 8 hex digits seed + ":" + base64( [uint16 LE remaining fraction per vein] ) + ":" +
+    // base64( [uint32 little-endian vertex index, int16 cm] ... ).
+    // Restore resets the terrain to the saved seed before applying vein and height data.
     std::string Serialize() const;
     bool Restore(const std::string& Data);
 

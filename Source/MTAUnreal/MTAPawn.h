@@ -161,8 +161,8 @@ private:
 	// --- Interior state (world cm) ---
 	FVector InteriorPos = FVector::ZeroVector;
 	FVector InteriorVel = FVector::ZeroVector;
-	float InteriorYaw = 0.f; // 0 = looking along +Y
-	float InteriorPitch = 0.f;
+	float InteriorYaw = 0.f; // radians; 0 = looking along +Y
+	float InteriorPitch = 0.f; // radians
 	float InteriorBob = 0.f;
 
 	// --- Mining / tool state ---

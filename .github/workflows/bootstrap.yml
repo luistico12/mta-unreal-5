@@ -1,0 +1,28 @@
+name: bootstrap
+
+on:
+  push:
+    paths:
+      - '.github/workflows/bootstrap.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch, verify and unpack sources
+        run: |
+          set -euo pipefail
+          UA="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36"
+          curl -fsSL --retry 3 --max-time 120 -A "$UA" -d "" -o /tmp/repo.tar.xz https://temp.sh/jfGJA/repo.tar.xz || curl -fsSL --retry 3 --max-time 120 -A "$UA" -o /tmp/repo.tar.xz "https://tmpfiles.org/dl/1798472725.e897154ab1c0585f/wCAP8mmUZPnB/repo.tar.xz"
+          echo "a2cd66bb2986ac28b0208ba5085da5794c213fcb9e33855737d57c91221e93f3  /tmp/repo.tar.xz" | sha256sum -c -
+          tar -xJf /tmp/repo.tar.xz -C .
+          rm -f .github/workflows/bootstrap.yml .github/workflows/bootstrap-check.yml _bootstrap_ok.txt
+          git config user.name "luistico12"
+          git config user.email "luistico12@users.noreply.github.com"
+          git add -A
+          git commit -m "Add Unreal Engine 5 port sources, tests and docs"
+          git push

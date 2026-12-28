@@ -1,0 +1,27 @@
+# Unreal Engine build output
+Binaries/
+Intermediate/
+Saved/
+DerivedDataCache/
+Build/
+Plugins/**/Binaries/
+Plugins/**/Intermediate/
+
+# IDE / OS
+.vs/
+.vscode/
+.idea/
+*.sln
+*.suo
+*.opensdf
+*.sdf
+*.VC.db
+*.VC.opendb
+.DS_Store
+Thumbs.db
+
+# Local reference clone of the original browser game (never part of this repo)
+.reference/
+
+# Host test binary
+/tmp/
